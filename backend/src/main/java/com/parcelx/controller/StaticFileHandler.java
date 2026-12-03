@@ -34,10 +34,10 @@ public class StaticFileHandler implements HttpHandler {
 
         String requestPath = exchange.getRequestURI().getPath();
         if (requestPath == null || "/".equals(requestPath) || requestPath.isEmpty()
-                || "/track".equals(requestPath) || "/track/".equals(requestPath)) {
+                || "/track".equals(requestPath) || "/track/".equals(requestPath)
+                || "/admin".equals(requestPath) || "/admin/".equals(requestPath)
+                || "/admin.html".equals(requestPath)) {
             requestPath = "/index.html";
-        } else if ("/admin".equals(requestPath) || "/admin/".equals(requestPath)) {
-            requestPath = "/admin.html";
         }
 
         String relativePath = requestPath.startsWith("/") ? requestPath.substring(1) : requestPath;

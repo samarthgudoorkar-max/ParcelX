@@ -317,16 +317,17 @@ public class ParcelXTestSuite {
                     HttpRequest.newBuilder(URI.create(baseUrl + "/admin")).GET().build(),
                     HttpResponse.BodyHandlers.ofString()
             );
-            check("18g. HTTP GET / serves Student Landing Page (not Admin)",
+            check("18g. HTTP GET / serves unified app defaulting to Student Landing Page",
                     homeRes.statusCode() == 200
                             && homeRes.body().contains("Your Campus Parcel. Every Step, Visible.")
-                            && !homeRes.body().contains("Operations Overview"));
+                            && homeRes.body().contains("student-portal-shell"));
             check("18h. HTTP GET /track serves Student Tracking Portal",
                     trackRes.statusCode() == 200
                             && trackRes.body().contains("Enter your tracking ID (e.g. 26951A0001)"));
-            check("18i. HTTP GET /admin serves Mailroom Admin Dashboard",
+            check("18i. HTTP GET /admin serves Mailroom Admin Dashboard in same app",
                     adminRes.statusCode() == 200
-                            && adminRes.body().contains("Operations Overview"));
+                            && adminRes.body().contains("Operations Overview")
+                            && adminRes.body().contains("route-admin"));
 
             // Seed all 20 predefined IDs and verify every single ID over HTTP
             manager.seedDemoData();

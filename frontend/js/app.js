@@ -59,28 +59,50 @@ function getCurrentTheme() {
 function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem(THEME_STORAGE_KEY, theme);
-    const toggle = document.getElementById("theme-toggle");
-    if (!toggle)
-        return;
     const isLight = theme === "light";
-    toggle.setAttribute("aria-pressed", String(isLight));
-    toggle.setAttribute("aria-label", isLight ? "Switch to dark mode" : "Switch to light mode");
-    const icon = toggle.querySelector(".theme-icon");
-    const label = toggle.querySelector(".theme-label");
-    if (icon)
-        icon.textContent = isLight ? "\u263E" : "\u2600";
-    if (label)
-        label.textContent = isLight ? "Dark Mode" : "Light Mode";
+    document.querySelectorAll(".js-theme-toggle").forEach((toggle) => {
+        toggle.setAttribute("aria-pressed", String(isLight));
+        toggle.setAttribute("aria-label", isLight ? "Switch to dark mode" : "Switch to light mode");
+        const icon = toggle.querySelector(".theme-icon");
+        const label = toggle.querySelector(".theme-label");
+        if (icon)
+            icon.textContent = isLight ? "\u263E" : "\u2600";
+        if (label)
+            label.textContent = isLight ? "Dark Mode" : "Light Mode";
+    });
 }
 function initThemeToggle() {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
     applyTheme(saved === "light" ? "light" : "dark");
-    const toggle = document.getElementById("theme-toggle");
-    if (!toggle)
-        return;
-    toggle.addEventListener("click", () => {
-        const next = getCurrentTheme() === "dark" ? "light" : "dark";
-        applyTheme(next);
+    document.querySelectorAll(".js-theme-toggle").forEach((toggle) => {
+        toggle.addEventListener("click", () => {
+            const next = getCurrentTheme() === "dark" ? "light" : "dark";
+            applyTheme(next);
+        });
+    });
+}
+function applyRouteMode(path, pushState) {
+    const isAdmin = path === "/admin" || path === "/admin/" || path === "/admin.html";
+    document.documentElement.classList.toggle("route-admin", isAdmin);
+    if (pushState) {
+        window.history.pushState({}, "", isAdmin ? "/admin" : "/");
+    }
+    if (isAdmin) {
+        void loadOverview();
+    }
+    else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+}
+function initUnifiedRouting() {
+    document.querySelectorAll("[data-app-route]").forEach((link) => {
+        link.addEventListener("click", (e) => {
+            e.preventDefault();
+            applyRouteMode(link.dataset.appRoute || "/", true);
+        });
+    });
+    window.addEventListener("popstate", () => {
+        applyRouteMode(window.location.pathname, false);
     });
 }
 async function searchStudentParcel(rawId) {
@@ -461,6 +483,7 @@ function initAdminDashboard() {
 }
 document.addEventListener("DOMContentLoaded", () => {
     initThemeToggle();
+    initUnifiedRouting();
     if (document.getElementById("student-track-form")) {
         initStudentPortal();
     }

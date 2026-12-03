@@ -67,6 +67,9 @@ body {
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--cyan); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 
+html.route-admin #student-portal-shell { display: none; }
+html:not(.route-admin) #admin-dashboard-shell { display: none; }
+
 /* Shared Branding & Controls */
 .brand-logo-wrap {
   background: #FFFFFF;
