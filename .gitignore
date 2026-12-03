@@ -1,0 +1,23 @@
+# Compiled Java classes and outputs
+backend/out/
+backend/build/
+*.class
+*.jar
+!backend/lib/.gitkeep
+
+# Local SQLite database files (runtime data)
+backend/data/*.db
+backend/data/*.db-shm
+backend/data/*.db-wal
+*.db
+
+# Node / TypeScript tooling
+node_modules/
+package-lock.json
+
+# OS and IDE files
+.DS_Store
+.idea/
+*.iml
+.vscode/
+*.log

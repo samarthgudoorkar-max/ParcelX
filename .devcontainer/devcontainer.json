@@ -1,0 +1,12 @@
+{
+  "name": "ParcelX — Smart Campus Parcel Management System",
+  "image": "mcr.microsoft.com/devcontainers/java:21",
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": {
+      "label": "ParcelX Web Portal",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "postStartCommand": "nohup ./run.sh --port=8080 > /tmp/parcelx.log 2>&1 &"
+}

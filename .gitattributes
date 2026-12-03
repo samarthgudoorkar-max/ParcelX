@@ -1,0 +1,2 @@
+# Mark TypeScript compiler output as generated for GitHub Linguist
+frontend/js/app.js linguist-generated=true

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ParcelX — Campus Parcel Tracking Portal</title>
+  <script>
+    (function () {
+      var saved = localStorage.getItem("parcelx-theme");
+      if (saved === "light" || saved === "dark") {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="landing-body">
+  <header class="landing-nav">
+    <div class="landing-container nav-inner">
+      <a href="/" class="nav-brand" aria-label="ParcelX Home">
+        <span class="brand-logo-wrap brand-logo-sm">
+          <img src="assets/parcelx-logo.png" alt="ParcelX Logo" class="brand-logo" />
+        </span>
+      </a>
+
+      <nav class="landing-links" aria-label="Primary Navigation">
+        <a href="/" class="nav-link active">Home</a>
+        <a href="#track-section" class="nav-link" id="nav-track-link">Track Parcel</a>
+        <a href="#how-it-works" class="nav-link">How It Works</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="theme-toggle" class="theme-toggle-btn" type="button" aria-label="Switch to light mode" aria-pressed="false">
+          <span class="theme-icon" aria-hidden="true">&#9788;</span>
+          <span class="theme-label">Light Mode</span>
+        </button>
+        <a href="/admin" class="btn btn-cyan btn-sm">Mailroom Admin</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="hero" class="hero-section">
+      <div class="landing-container hero-grid">
+        <div class="hero-copy fade-in-up">
+          <span class="eyebrow-pill">PS 01 &middot; Smart Campus Logistics</span>
+          <h1 class="hero-title">Your Campus Parcel. Every Step, Visible.</h1>
+          <p class="hero-subtitle">
+            Track your campus deliveries with clarity. Enter your tracking ID to discover the latest parcel status and delivery journey.
+          </p>
+
+          <form id="student-track-form" class="hero-track-form" autocomplete="off">
+            <label for="student-track-input" class="sr-only">Tracking ID</label>
+            <input
+              id="student-track-input"
+              type="text"
+              maxlength="32"
+              placeholder="Enter your tracking ID (e.g. 26951A0001)"
+              required
+            />
+            <button type="submit" class="btn btn-gold hero-cta">Track Parcel</button>
+          </form>
+
+          <div class="sample-chips" aria-label="Sample Tracking IDs">
+            <span class="muted-copy">Try sample IDs:</span>
+            <button type="button" class="chip-btn" data-sample-id="26951A0001">26951A0001</button>
+            <button type="button" class="chip-btn" data-sample-id="26951A0002">26951A0002</button>
+            <button type="button" class="chip-btn" data-sample-id="26951A0003">26951A0003</button>
+            <button type="button" class="chip-btn" data-sample-id="26951A0004">26951A0004</button>
+          </div>
+        </div>
+
+        <aside class="hero-visual-card fade-in-up" aria-label="Campus Delivery Route Overview">
+          <div class="card-header">
+            <span class="kpi-label">Live Campus Telemetry</span>
+            <span class="live-indicator"><span class="pulse-dot"></span> SQLite Synced</span>
+          </div>
+          <div class="route-visual">
+            <div class="route-node done">
+              <span class="node-dot"></span>
+              <div><strong>Mailroom Intake</strong><small>ID Verified &amp; Logged</small></div>
+            </div>
+            <div class="route-connector"><span class="route-runner"></span></div>
+            <div class="route-node active">
+              <span class="node-dot"></span>
+              <div><strong>Campus Dispatch</strong><small>Hostel &amp; Block Courier</small></div>
+            </div>
+            <div class="route-connector"><span class="route-runner delay"></span></div>
+            <div class="route-node">
+              <span class="node-dot"></span>
+              <div><strong>Recipient Handover</strong><small>Delivered or Returned</small></div>
+            </div>
+          </div>
+          <p class="muted-copy">Real-time lookups backed directly by the Java Mailroom Engine.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="track-section" class="landing-container track-portal-section">
+      <div id="student-track-feedback" class="alert-banner hidden" role="status"></div>
+
+      <article id="student-track-result" class="card track-result-card hidden">
+        <div class="card-header wrap-header">
+          <div>
+            <span class="kpi-label">Parcel Record</span>
+            <h2 id="student-res-id" class="text-cyan mono-heading"></h2>
+          </div>
+          <div id="student-res-badge"></div>
+        </div>
+
+        <div class="detail-grid student-detail-grid">
+          <div class="detail-item"><span>Sender</span><strong id="student-res-sender"></strong></div>
+          <div class="detail-item"><span>Recipient</span><strong id="student-res-recipient"></strong></div>
+          <div class="detail-item"><span>Department / Hostel</span><strong id="student-res-dept"></strong></div>
+          <div class="detail-item"><span>Description</span><strong id="student-res-desc"></strong></div>
+          <div class="detail-item"><span>Registered On</span><strong id="student-res-created"></strong></div>
+          <div class="detail-item"><span>Last Updated</span><strong id="student-res-updated"></strong></div>
+        </div>
+
+        <div class="timeline-panel">
+          <h3>Delivery Journey &amp; Tracking History</h3>
+          <ol id="student-tracking-timeline" class="timeline"></ol>
+        </div>
+      </article>
+
+      <article id="student-not-found" class="card empty-card hidden">
+        <h3>Parcel Not Found</h3>
+        <p id="student-not-found-msg" class="muted-copy"></p>
+      </article>
+    </section>
+
+    <section id="how-it-works" class="landing-container how-section">
+      <div class="section-heading">
+        <span class="kpi-label">Campus Parcel Lifecycle</span>
+        <h2>How ParcelX Works</h2>
+      </div>
+      <div class="steps-grid">
+        <article class="card step-card">
+          <span class="badge badge-received">1. Received</span>
+          <h3>Mailroom Check-In</h3>
+          <p class="muted-copy">Incoming courier packages are validated, assigned a tracking ID, and logged into SQLite.</p>
+        </article>
+        <article class="card step-card">
+          <span class="badge badge-out">2. Out for Delivery</span>
+          <h3>Campus Runner Dispatch</h3>
+          <p class="muted-copy">Parcels leave the main desk for hostel wings, faculty offices, or academic labs.</p>
+        </article>
+        <article class="card step-card">
+          <span class="badge badge-delivered">3. Delivered</span>
+          <h3>Verified Handover</h3>
+          <p class="muted-copy">Recipient collection is recorded with timestamped audit history.</p>
+        </article>
+        <article class="card step-card">
+          <span class="badge badge-returned">4. Returned</span>
+          <h3>Exception Handling</h3>
+          <p class="muted-copy">Unclaimed or refused parcels are logged cleanly as returned to sender.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <div class="landing-container footer-inner">
+      <span class="muted-copy">ParcelX &mdash; Smart Campus Parcel Management System (PS 01)</span>
+      <a href="/admin" class="link-btn">Open Mailroom Admin Dashboard &rarr;</a>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

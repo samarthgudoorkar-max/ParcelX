@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ParcelX Admin — Mailroom Operations Dashboard</title>
+  <script>
+    (function () {
+      var saved = localStorage.getItem("parcelx-theme");
+      if (saved === "light" || saved === "dark") {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Admin Navigation">
+      <div class="brand-block">
+        <a href="/" class="brand-logo-wrap" aria-label="Back to Student Portal">
+          <img src="assets/parcelx-logo.png" alt="ParcelX Logo" class="brand-logo" />
+        </a>
+        <span class="brand-tag">PS 01 &middot; Mailroom Admin</span>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-view="overview" type="button">Overview</button>
+        <button class="nav-item" data-view="register" type="button">Register Parcel</button>
+        <button class="nav-item" data-view="track" type="button">Track Parcel</button>
+        <button class="nav-item" data-view="all" type="button">All Parcels</button>
+        <button class="nav-item" data-view="pending" type="button">Pending Deliveries</button>
+        <button class="nav-item" data-view="about" type="button">Settings &amp; About</button>
+        <a href="/" class="nav-item nav-external">Student Portal &nearr;</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="engine-pill">
+          <span class="status-dot"></span>
+          <span>Java Core + SQLite JDBC</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="icon-btn mobile-only" type="button" aria-label="Toggle Menu">&#9776;</button>
+          <div>
+            <h1 id="page-title" class="page-title">Operations Overview</h1>
+            <p class="page-subtitle">Smart Campus Parcel Tracker &amp; Dispatch Console</p>
+          </div>
+        </div>
+
+        <form id="topbar-search-form" class="topbar-search" autocomplete="off">
+          <input id="topbar-search-input" type="text" placeholder="Track ID (e.g. 26951A0001)" aria-label="Quick Tracking Search" />
+          <button type="submit" class="btn btn-cyan btn-sm">Track</button>
+        </form>
+
+        <div class="topbar-meta">
+          <button id="theme-toggle" class="theme-toggle-btn" type="button" aria-label="Switch to light mode" aria-pressed="false">
+            <span class="theme-icon" aria-hidden="true">&#9788;</span>
+            <span class="theme-label">Light Mode</span>
+          </button>
+          <span id="current-date" class="meta-chip">Loading date...</span>
+          <div class="profile-chip">
+            <span class="avatar">MX</span>
+            <div>
+              <div class="profile-name">Mailroom Desk</div>
+              <div class="profile-role">Admin Hub</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <div id="alert-banner" class="alert-banner hidden" role="status"></div>
+
+        <!-- VIEW: OVERVIEW -->
+        <section id="view-overview" class="view-section active">
+          <div class="summary-grid" id="summary-cards">
+            <article class="kpi-card">
+              <span class="kpi-label">Total Parcels</span>
+              <strong class="kpi-value" id="kpi-total">0</strong>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Received</span>
+              <strong class="kpi-value text-cyan" id="kpi-received">0</strong>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Out for Delivery</span>
+              <strong class="kpi-value text-orange" id="kpi-out">0</strong>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Delivered</span>
+              <strong class="kpi-value text-green" id="kpi-delivered">0</strong>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Returned</span>
+              <strong class="kpi-value text-muted" id="kpi-returned">0</strong>
+            </article>
+          </div>
+
+          <div class="overview-grid">
+            <article class="card">
+              <div class="card-header">
+                <h2>Quick Registration</h2>
+                <button class="link-btn" data-nav="register" type="button">Full Form &rarr;</button>
+              </div>
+              <form id="quick-register-form" class="stack-form">
+                <div class="form-row">
+                  <label>Sender *<input id="quick-sender" type="text" required placeholder="e.g. Amazon Locker / Dept." /></label>
+                  <label>Recipient *<input id="quick-recipient" type="text" required placeholder="e.g. Aarav Sharma" /></label>
+                </div>
+                <label>Department / Hostel (Optional)<input id="quick-dept" type="text" placeholder="e.g. CSE Block B - 204" /></label>
+                <label>Description (Optional)<input id="quick-desc" type="text" placeholder="e.g. Electronics Kit" /></label>
+                <button type="submit" class="btn btn-gold">Register Parcel</button>
+              </form>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <h2>Tracking Lookup</h2>
+                <button class="link-btn" data-nav="track" type="button">Full Tracker &rarr;</button>
+              </div>
+              <p class="muted-copy">Enter any ParcelX tracking ID (e.g. 26951A0001) to inspect live status and chronological audit history.</p>
+              <form id="overview-track-form" class="inline-form">
+                <input id="overview-track-input" type="text" placeholder="Enter Tracking ID..." required />
+                <button type="submit" class="btn btn-cyan">Search</button>
+              </form>
+              <div class="quick-pending-box">
+                <div class="card-header">
+                  <h3>Awaiting Delivery</h3>
+                  <button class="link-btn" data-nav="pending" type="button">View All &rarr;</button>
+                </div>
+                <div id="overview-pending-list" class="mini-list"></div>
+              </div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-header">
+              <h2>Recent Parcel Activity</h2>
+              <button class="link-btn" data-nav="all" type="button">All Parcels &rarr;</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Tracking ID</th><th>Sender</th><th>Recipient</th><th>Status</th><th>Registered</th><th>Action</th></tr>
+                </thead>
+                <tbody id="recent-parcels-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW: REGISTER PARCEL -->
+        <section id="view-register" class="view-section">
+          <div class="split-layout">
+            <article class="card">
+              <div class="card-header">
+                <h2>Register Incoming Parcel</h2>
+                <span class="badge badge-received">Initial Status: Received</span>
+              </div>
+              <form id="register-form" class="stack-form">
+                <label>Sender Name *
+                  <input id="reg-sender" type="text" maxlength="100" required placeholder="Courier, vendor, or sender name" />
+                </label>
+                <label>Recipient Name *
+                  <input id="reg-recipient" type="text" maxlength="100" required placeholder="Student or faculty recipient" />
+                </label>
+                <label>Recipient ID / Department (Optional)
+                  <input id="reg-dept" type="text" maxlength="80" placeholder="e.g. ECE Wing / Hostel 3 - Room 112" />
+                </label>
+                <label>Parcel Description (Optional)
+                  <textarea id="reg-desc" rows="3" maxlength="300" placeholder="Package size, contents, or handling note"></textarea>
+                </label>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-gold">Register Parcel</button>
+                  <button type="reset" class="btn btn-ghost">Clear</button>
+                </div>
+              </form>
+            </article>
+
+            <article class="card" id="register-confirmation">
+              <div class="card-header">
+                <h2>Registration Receipt</h2>
+              </div>
+              <div id="register-receipt-body" class="empty-state">
+                Submit the registration form to generate a unique Java-assigned Tracking ID and initial SQLite audit event.
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW: TRACK PARCEL -->
+        <section id="view-track" class="view-section">
+          <article class="card">
+            <div class="card-header">
+              <h2>Track &amp; Manage Parcel</h2>
+            </div>
+            <form id="track-search-form" class="inline-form">
+              <input id="track-search-input" type="text" placeholder="Enter Tracking ID (e.g. 26951A0001)" required />
+              <button type="submit" class="btn btn-gold">Search Parcel</button>
+            </form>
+          </article>
+
+          <div id="track-result-container" class="hidden">
+            <div class="split-layout">
+              <article class="card" id="track-summary-card"></article>
+              <article class="card" id="status-update-card"></article>
+            </div>
+            <article class="card">
+              <div class="card-header">
+                <h2>Tracking Timeline</h2>
+              </div>
+              <ol id="tracking-timeline" class="timeline"></ol>
+            </article>
+          </div>
+
+          <article id="track-empty-state" class="card empty-state">
+            Search for a Tracking ID above or click any parcel row in the dashboard to view its complete tracking timeline and update status.
+          </article>
+        </section>
+
+        <!-- VIEW: ALL PARCELS -->
+        <section id="view-all" class="view-section">
+          <article class="card">
+            <div class="card-header wrap-header">
+              <h2>All Registered Parcels</h2>
+              <div class="toolbar">
+                <input id="all-search-input" type="search" placeholder="Filter by ID, sender, recipient..." />
+                <select id="all-status-filter" aria-label="Filter by Status">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Received">Received</option>
+                  <option value="Out for Delivery">Out for Delivery</option>
+                  <option value="Delivered">Delivered</option>
+                  <option value="Returned">Returned</option>
+                </select>
+                <a href="/api/parcels/export" class="btn btn-ghost btn-sm" download>Export CSV</a>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Tracking ID</th><th>Sender</th><th>Recipient</th><th>Department</th><th>Status</th><th>Registered</th><th>Action</th></tr>
+                </thead>
+                <tbody id="all-parcels-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW: PENDING DELIVERIES -->
+        <section id="view-pending" class="view-section">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Pending Deliveries</h2>
+                <p class="muted-copy">Includes parcels in <strong>Received</strong> or <strong>Out for Delivery</strong> state; excludes Delivered and Returned.</p>
+              </div>
+              <span id="pending-count-pill" class="badge badge-out">0 Pending</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Tracking ID</th><th>Sender</th><th>Recipient</th><th>Department</th><th>Status</th><th>Registered</th><th>Quick Action</th></tr>
+                </thead>
+                <tbody id="pending-parcels-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW: SETTINGS & ABOUT -->
+        <section id="view-about" class="view-section">
+          <div class="split-layout">
+            <article class="card">
+              <div class="card-header">
+                <h2>Mailroom Controls &amp; Sample Data</h2>
+              </div>
+              <p class="muted-copy">Verify or restore all 20 predefined campus parcels (26951A0001–26951A0020) without duplicating existing records.</p>
+              <div class="form-actions">
+                <button id="seed-demo-btn" type="button" class="btn btn-gold">Verify / Load 20 Sample Parcels</button>
+                <a href="/api/parcels/export" class="btn btn-cyan" download>Download CSV Backup</a>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <h2>About ParcelX</h2>
+              </div>
+              <ul class="spec-list">
+                <li><strong>Problem Statement:</strong> PS 01 &mdash; Campus Parcel Tracker</li>
+                <li><strong>Theme:</strong> Logistics and Smart Transport (ACSE01)</li>
+                <li><strong>Routes:</strong> <code>/</code> (Student Portal), <code>/track</code>, <code>/admin</code> (Dashboard)</li>
+                <li><strong>Backend Engine:</strong> Java <code>HttpServer</code> + SQLite JDBC (<code>data/parcelx.db</code>)</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal for Status Updates -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card">
+      <h3 id="confirm-title">Confirm Status Update</h3>
+      <p id="confirm-message" class="muted-copy"></p>
+      <div class="form-actions">
+        <button id="confirm-accept-btn" type="button" class="btn btn-gold">Confirm Update</button>
+        <button id="confirm-cancel-btn" type="button" class="btn btn-ghost">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
